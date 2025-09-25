@@ -6,7 +6,7 @@ class PostBase(BaseModel):
     content: str
 
 class PostCreate(PostBase):
-    id: int
+    pass
  
 
 class Post(PostBase):

@@ -1,17 +1,27 @@
-from models.user import User
-from schemas.user import UserCreate
 from sqlalchemy.orm import Session
 
-def create_user(db: Session, user: UserCreate):
-    db_user = User(**user.dict())
-    db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
-    return db_user
+from interfaces import IUserRepository
+from models.user import User
+from schemas.user import UserCreate
 
-def get_user(db: Session, user_id: int):
-    return db.query(User).filter(User.id == user_id).first()
 
-def get_user_by_email(db: Session, email: str):
-    return db.query(User).filter(User.email == email).first()
+class UserRepository(IUserRepository):
+    def __init__(self,db: Session):
+        self.db = db
+
+    def create_user(self,user: UserCreate):
+        db_user = User(**user.dict())
+        self.db.add(db_user)
+        self.db.commit()
+        self.db.refresh(db_user)
+        return db_user
+
+    def get_user_by_id(self,user_id: int):
+        return self.db.query(User).filter(User.id == user_id).first()
+
+    def get_user_by_email(self,email: str):
+        return self.db.query(User).filter(User.email == email).first()
+
+    def get_user_by_username(self,username: str):
+        return self.db.query(User).filter(User.username == username).first()
 

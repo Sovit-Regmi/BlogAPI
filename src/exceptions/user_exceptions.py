@@ -19,3 +19,11 @@ class EmailAlreadyExists(UserException):
         if message is None:
             message = f"User with email {email} already exists"
         super().__init__(message)
+
+class UsernameAlreadyExists(UserException):
+    """Exception raised when trying to create a user with an existing username."""
+    def __init__(self, username: str, message: str = None):
+        self.username = username
+        if message is None:
+            message = f"User with username {username} already exists"
+        super().__init__(message)

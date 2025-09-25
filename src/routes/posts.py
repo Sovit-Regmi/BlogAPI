@@ -1,21 +1,22 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
 
-from database import get_db
+from dependencies.post_dependencies import get_post_service
+from interfaces import IPostService
+from repositories.post_repository import PostRepository
 from schemas.post import Post, PostCreate
-from services.post import create_post, get_post
 
 router = APIRouter(
     prefix="/posts",
     tags=["posts"]
 )
 
-@router.post("/", response_model=PostCreate, status_code=status.HTTP_201_CREATED)
-def create_new_post(post: PostCreate, db: Session = Depends(get_db)):
-    return create_post(db, post)
+
+@router.post("/", response_model=Post, status_code=status.HTTP_201_CREATED)
+def create_new_post(post: PostCreate, service:IPostService  = Depends(get_post_service)):
+    return service.create_post(post)
 
 @router.get("/{post_id}", response_model=Post)
-def read_post(post_id: int, db: Session = Depends(get_db)):
-    db_post = get_post(db, post_id)
+def read_post(post_id: int, service: IPostService = Depends(get_post_service)):
+    db_post = service.get_post(post_id)
     return db_post
     
